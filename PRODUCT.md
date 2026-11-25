@@ -10,8 +10,8 @@ See the inside temperature at a glance and change the thermostat without reachin
 
 ## Users
 
-- The developer and their household, today.
-- Mac owners with a Nest thermostat who find hearthbar.app. Not yet confirmed as a target.
+- Anyone with a Nest thermostat and a Mac who finds hearthbar.app. This is the target.
+- The developer and their household are the first users.
 
 ## Goals
 
