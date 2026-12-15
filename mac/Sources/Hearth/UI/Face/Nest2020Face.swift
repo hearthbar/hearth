@@ -15,6 +15,8 @@ struct Nest2020Face: View {
 
     static let size: CGFloat = 236
     private static let lens: CGFloat = 12
+    /// The black round display inside the lens, where the face menu opens.
+    static let display = size - lens * 2
 
     private var t: Thermostat { model.thermostat }
     private var scale: TemperatureScale { t.scale }
@@ -252,15 +254,29 @@ struct FaceCard: View {
     let t: Thermostat
     var choice = FaceStyleChoice()
 
-    private var model: FaceModel { FaceModel(thermostat: t, style: choice.style(for: t.id)) }
+    @State private var menu = FaceMenu()
+    /// Styles picked while the panel is open, so the face redraws without waiting on UserDefaults.
+    @State private var picked: [String: FaceStyle] = [:]
+
+    private var model: FaceModel { FaceModel(thermostat: t, style: picked[t.id] ?? choice.style(for: t.id)) }
 
     var body: some View {
         VStack(spacing: 10) {
             header
             // Only the 2020 face is drawn so far; the others fall back to it until theirs land.
             Nest2020Face(model: model)
+                .onTapGesture { withAnimation(.easeOut(duration: 0.15)) { menu.clickFace() } }
+                .accessibilityAction(named: "Menu") { menu.clickFace() }
+                .overlay {
+                    if menu.isOpen {
+                        FaceMenuOverlay(menu: $menu, model: model, display: Nest2020Face.display, styles: choice) {
+                            picked[t.id] = $0
+                        }
+                    }
+                }
                 .frame(maxWidth: .infinity)
         }
+        .onChange(of: t.id) { menu.clickOutside() }
         .padding(.vertical, 6)
         .opacity(store.isStale ? 0.75 : 1)
         .saturation(store.isStale ? 0.4 : 1)

@@ -136,8 +136,8 @@ struct FaceControlsTests {
     }
 
     @Test func theStoreTakesSetpoints() {
-        let sink: SetpointSink = ThermostatStore.shared
-        _ = sink
+        // A type check: touching ThermostatStore.shared reads the Keychain.
+        let _: any SetpointSink.Type = ThermostatStore.self
     }
 }
 
