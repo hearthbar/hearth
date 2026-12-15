@@ -9,6 +9,8 @@ struct FaceMenuOverlay: View {
     /// The diameter of the face's round display.
     let display: CGFloat
     var styles = FaceStyleChoice()
+    /// The display's own colors, so the menu reads as part of the face it opens on.
+    var look = FaceMenuLook.dark
     /// Called after a Looks like choice so the card redraws with the new face.
     var onStyle: (FaceStyle) -> Void = { _ in }
 
@@ -22,7 +24,7 @@ struct FaceMenuOverlay: View {
                 .contentShape(Rectangle())
                 .onTapGesture { menu.clickOutside() }
             Circle()
-                .fill(FacePalette.display)
+                .fill(look.fill)
                 .frame(width: display, height: display)
                 .onTapGesture { menu.clickOutside() }
             page
@@ -34,7 +36,7 @@ struct FaceMenuOverlay: View {
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }
-        .foregroundStyle(FacePalette.ink)
+        .foregroundStyle(look.ink)
         .transition(.opacity.combined(with: .scale(scale: 0.96)))
     }
 
@@ -59,17 +61,17 @@ struct FaceMenuOverlay: View {
     @ViewBuilder private func row(_ item: FaceModel.MenuItem) -> some View {
         switch item {
         case .mode(let m, let selected):
-            MenuRow(symbol: Self.symbol(m), tint: Self.tint(m), title: Self.title(m), selected: selected) {
+            MenuRow(look: look, symbol: Self.symbol(m), tint: Self.tint(m), title: Self.title(m), selected: selected) {
                 choose(.mode(m))
             }
         case .eco(let on):
-            MenuRow(symbol: "leaf.fill", tint: Theme.eco, title: "Eco", selected: on) { choose(.eco(!on)) }
+            MenuRow(look: look, symbol: "leaf.fill", tint: Theme.eco, title: "Eco", selected: on) { choose(.eco(!on)) }
         case .fan(let running):
-            MenuRow(symbol: "fan.fill", tint: FacePalette.dim, title: "Fan", detail: running ? "On" : nil, more: true) {
+            MenuRow(look: look, symbol: "fan.fill", tint: look.dim, title: "Fan", detail: running ? "On" : nil, more: true) {
                 menu.show(.fan)
             }
         case .looksLike:
-            MenuRow(symbol: "circle.circle", tint: FacePalette.dim, title: "Looks like", more: true) {
+            MenuRow(look: look, symbol: "circle.circle", tint: look.dim, title: "Looks like", more: true) {
                 menu.show(.looksLike)
             }
         }
@@ -79,7 +81,7 @@ struct FaceMenuOverlay: View {
         VStack(spacing: 4) {
             back("Fan")
             if t.fanRunning {
-                MenuRow(symbol: "stop.fill", tint: FacePalette.dim, title: "Stop") { choose(.fan(minutes: nil)) }
+                MenuRow(look: look, symbol: "stop.fill", tint: look.dim, title: "Stop") { choose(.fan(minutes: nil)) }
             }
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 4), GridItem(.flexible(), spacing: 4)], spacing: 4) {
                 ForEach(FaceMenu.fanMinutes, id: \.self) { m in
@@ -87,7 +89,7 @@ struct FaceMenuOverlay: View {
                         Text(Self.duration(m))
                             .font(.system(size: 12, weight: .medium))
                             .frame(maxWidth: .infinity, minHeight: 22)
-                            .background(Color.white.opacity(0.08), in: Capsule())
+                            .background(look.ink.opacity(0.08), in: Capsule())
                             .contentShape(Capsule())
                     }
                     .buttonStyle(.plain)
@@ -100,7 +102,7 @@ struct FaceMenuOverlay: View {
         VStack(spacing: 1) {
             back("Looks like")
             ForEach(FaceStyle.allCases) { s in
-                MenuRow(symbol: nil, tint: FacePalette.ink, title: s.title, selected: s == model.style) {
+                MenuRow(look: look, symbol: nil, tint: look.ink, title: s.title, selected: s == model.style) {
                     choose(.looksLike(s))
                 }
             }
@@ -115,7 +117,7 @@ struct FaceMenuOverlay: View {
                 Spacer()
             }
             .font(.system(size: 10, weight: .semibold))
-            .foregroundStyle(FacePalette.dim)
+            .foregroundStyle(look.dim)
             .frame(minHeight: 22)
             .contentShape(Rectangle())
         }
@@ -160,6 +162,7 @@ struct FaceMenuOverlay: View {
 
 /// One line in the face menu: an icon, a title, and a check, a value or a chevron at the end.
 private struct MenuRow: View {
+    let look: FaceMenuLook
     let symbol: String?
     let tint: Color
     let title: String
@@ -182,20 +185,29 @@ private struct MenuRow: View {
                 Text(title).font(.system(size: 13, weight: selected ? .semibold : .regular)).lineLimit(1).layoutPriority(1)
                 Spacer(minLength: 2)
                 if let detail {
-                    Text(detail).font(.system(size: 11)).foregroundStyle(FacePalette.dim).fixedSize()
+                    Text(detail).font(.system(size: 11)).foregroundStyle(look.dim).fixedSize()
                 }
                 if selected {
                     Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)).foregroundStyle(tint)
                 } else if more {
-                    Image(systemName: "chevron.right").font(.system(size: 9, weight: .bold)).foregroundStyle(FacePalette.dim)
+                    Image(systemName: "chevron.right").font(.system(size: 9, weight: .bold)).foregroundStyle(look.dim)
                 }
             }
             .padding(.horizontal, 8)
             .frame(minHeight: 22)
-            .background(Color.white.opacity(hovered ? 0.1 : 0), in: Capsule())
+            .background(look.ink.opacity(hovered ? 0.1 : 0), in: Capsule())
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .onHover { hovered = $0 }
     }
+}
+
+/// The colors of the display a face menu opens on.
+struct FaceMenuLook {
+    let fill: Color
+    let ink: Color
+    let dim: Color
+
+    static let dark = FaceMenuLook(fill: FacePalette.display, ink: FacePalette.ink, dim: FacePalette.dim)
 }

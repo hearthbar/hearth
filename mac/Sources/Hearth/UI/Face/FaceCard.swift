@@ -20,7 +20,8 @@ struct FaceCard: View {
                 .accessibilityAction(named: "Menu") { menu.clickFace() }
                 .overlay {
                     if menu.isOpen {
-                        FaceMenuOverlay(menu: $menu, model: model, display: Self.display(for: model.style), styles: choice) {
+                        FaceMenuOverlay(menu: $menu, model: model, display: Self.display(for: model.style), styles: choice,
+                                        look: model.style.drawn == .e ? EFace.menu : .dark) {
                             picked[t.id] = $0
                         }
                     }
@@ -36,7 +37,8 @@ struct FaceCard: View {
     @ViewBuilder private var face: some View {
         switch model.style.drawn {
         case .learning: LearningFace(model: model, menuOpen: menu.isOpen)
-        case .nest2020, .e: Nest2020Face(model: model, menuOpen: menu.isOpen)
+        case .e: EFace(model: model, menuOpen: menu.isOpen)
+        case .nest2020: Nest2020Face(model: model, menuOpen: menu.isOpen)
         }
     }
 
@@ -44,7 +46,8 @@ struct FaceCard: View {
     static func display(for style: FaceStyle) -> CGFloat {
         switch style.drawn {
         case .learning: return LearningFace.display
-        case .nest2020, .e: return Nest2020Face.display
+        case .e: return EFace.display
+        case .nest2020: return Nest2020Face.display
         }
     }
 
