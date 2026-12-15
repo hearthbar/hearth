@@ -49,6 +49,29 @@ extension Thermostat {
               "sdm.devices.traits.ThermostatTemperatureSetpoint":{"coolCelsius":23.3},
               "sdm.devices.traits.Temperature":{"ambientTemperatureCelsius":25.0}}}
             """),
+            make("""
+            {"name":"enterprises/demo/devices/study","type":"sdm.devices.types.THERMOSTAT",
+             "parentRelations":[{"parent":"x","displayName":"Study"}],
+             "traits":{
+              "sdm.devices.traits.Connectivity":{"status":"ONLINE"},
+              "sdm.devices.traits.ThermostatMode":{"availableModes":["HEAT","COOL","HEATCOOL","OFF"],"mode":"HEAT"},
+              "sdm.devices.traits.ThermostatEco":{"availableModes":["OFF","MANUAL_ECO"],"mode":"MANUAL_ECO","heatCelsius":15.5,"coolCelsius":26.6},
+              "sdm.devices.traits.ThermostatHvac":{"status":"OFF"},
+              "sdm.devices.traits.Settings":{"temperatureScale":"FAHRENHEIT"},
+              "sdm.devices.traits.ThermostatTemperatureSetpoint":{"heatCelsius":21.0},
+              "sdm.devices.traits.Temperature":{"ambientTemperatureCelsius":19.4}}}
+            """),
+            make("""
+            {"name":"enterprises/demo/devices/garage","type":"sdm.devices.types.THERMOSTAT",
+             "parentRelations":[{"parent":"x","displayName":"Garage"}],
+             "traits":{
+              "sdm.devices.traits.Connectivity":{"status":"ONLINE"},
+              "sdm.devices.traits.ThermostatMode":{"availableModes":["HEAT","COOL","HEATCOOL","OFF"],"mode":"OFF"},
+              "sdm.devices.traits.ThermostatHvac":{"status":"OFF"},
+              "sdm.devices.traits.Settings":{"temperatureScale":"FAHRENHEIT"},
+              "sdm.devices.traits.ThermostatTemperatureSetpoint":{},
+              "sdm.devices.traits.Temperature":{"ambientTemperatureCelsius":12.8}}}
+            """),
         ]
     }()
 }

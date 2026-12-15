@@ -58,7 +58,7 @@ struct ThermostatView: View {
 
     private var content: some View {
         VStack(spacing: 12) {
-            ChannelCard(t: t)
+            FaceCard(t: t)
             if theme.mode == .auto && (!theme.hasPlace || askingZip) {
                 ZipPrompt(zip: theme.$zip, latitude: theme.$latitude, longitude: theme.$longitude) { askingZip = false }
                     .disabled(false)

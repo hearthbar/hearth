@@ -113,6 +113,13 @@ struct FaceModel {
         return set(scale.celsius(v), handle)
     }
 
+    /// The Celsius setpoints after dragging `handle` to a display temperature, snapped and limited.
+    /// Nil when the face can't be adjusted or `handle` isn't in use.
+    func dragged(_ handle: Handle, to display: Double) -> (heatC: Double?, coolC: Double?)? {
+        guard handles.contains(handle) else { return nil }
+        return set(scale.celsius(limited(scale.snap(display), for: handle)), handle)
+    }
+
     /// The Celsius setpoints after moving `handle` to `celsius`, pushing the other one in Auto.
     func set(_ celsius: Double, _ handle: Handle) -> (heatC: Double?, coolC: Double?) {
         switch (handle, t.mode) {
