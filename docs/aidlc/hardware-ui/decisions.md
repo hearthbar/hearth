@@ -14,3 +14,5 @@
 - [decided] 2026-12-15 Face menu shows Eco only when the thermostat offers MANUAL_ECO, as Fan and today's mode buttons do. (Answered from the PRD and current behavior.)
 - [decided] 2026-12-15 02 merges to main but does not ship alone; 01 to 03 ship together so no release loses mode and Eco controls. (Answered from the PRD goal.)
 - [decided] 2026-12-15 hardware-ui/02: demo data gains an Eco sample (Study) and an off sample (Garage) so every face state can be captured in HEARTH_DEMO. (Agent default, from the QA brief.)
+- [decided] 2026-12-15 Fan row under the face: removed in 07. The face menu is the only fan control, as on the device.
+- [decided] 2026-12-15 While the face menu is open, scroll, drag and arrow keys don't change the setpoint, as the device's dial works the menu instead. (Agent default from "mirror the device".)
