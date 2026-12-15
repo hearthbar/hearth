@@ -1,0 +1,1 @@
+- 01: LaunchAtLogin.enableOnce(signedIn:) registers once, flag in UserDefaults; wired at launch and on sign-in. swift test: 45 tests passed. Manual QA on signed app still to do.
