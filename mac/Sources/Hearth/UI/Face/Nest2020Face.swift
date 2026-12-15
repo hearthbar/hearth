@@ -9,11 +9,8 @@ struct Nest2020Face: View {
     /// The face menu is open on top: input leaves the setpoint alone.
     var menuOpen = false
 
-    /// The setpoint the arrow keys move. In Auto it is the one last touched.
-    @State private var editing: FaceModel.Handle?
-    @State private var dragging: FaceModel.Handle?
-    @State private var hovered: FaceModel.Handle?
-    @State private var scroll = ScrollSteps()
+    /// The setpoint under the pointer or being dragged, drawn a little larger.
+    @State private var lit: FaceModel.Handle?
 
     static let size: CGFloat = 236
     private static let lens: CGFloat = 12
@@ -26,11 +23,6 @@ struct Nest2020Face: View {
     private var dial: Dial { Dial(scale: scale, size: CGSize(width: Self.size, height: Self.size)) }
     private var color: Color { FacePalette.ring(model.ring) }
 
-    private var active: FaceModel.Handle? {
-        if let editing, model.handles.contains(editing) { return editing }
-        return model.handles.first
-    }
-
     var body: some View {
         ZStack {
             lens
@@ -39,29 +31,12 @@ struct Nest2020Face: View {
             readout
         }
         .frame(width: Self.size, height: Self.size)
-        .contentShape(Circle())
-        .gesture(drag)
-        .onContinuousHover { phase in
-            switch phase {
-            case .active(let p): hovered = controls.handle(near: dial.value(at: p))
-            case .ended: hovered = nil
-            }
-        }
-        .onWheelScroll { delta in
-            guard let d = scroll.add(delta), let h = hovered ?? active else { return }
-            editing = h
-            controls.step(d, handle: h)
-        }
-        .background(keyboard)
         .animation(.spring(response: 0.3, dampingFraction: 0.85), value: model.heat)
         .animation(.spring(response: 0.3, dampingFraction: 0.85), value: model.cool)
-        .help(model.isAdjustable ? "Drag the ring, scroll, or use the arrow keys" : "")
         .accessibilityElement()
         .accessibilityLabel("\(t.name) thermostat")
         .accessibilityValue(accessibilityValue)
-        .accessibilityAdjustableAction { direction in
-            controls.step(direction == .increment ? 1 : -1, handle: active)
-        }
+        .faceInput(controls, dial: dial, lit: $lit)
     }
 
     // MARK: Drawing
@@ -79,7 +54,7 @@ struct Nest2020Face: View {
 
     private var ring: some View {
         let dial = dial, model = model, color = color, room = model.room
-        let lit = dragging ?? hovered
+        let lit = lit
         return Canvas { ctx, _ in
             let outer = dial.radius - Self.lens - 8
             let inner = outer - 12
@@ -216,98 +191,5 @@ struct Nest2020Face: View {
         let set = [model.heat, model.cool].compactMap { $0.map { format($0) } }.joined(separator: " to ")
         let room = model.room.map { "inside \(format(scale.snap($0)))" } ?? ""
         return [caption.capitalized, set, room].filter { !$0.isEmpty }.joined(separator: ", ")
-    }
-
-    // MARK: Input
-
-    /// Dragging moves the setpoint nearest where the drag began to the point on the ring.
-    private var drag: some Gesture {
-        DragGesture(minimumDistance: 2)
-            .onChanged { e in
-                if dragging == nil {
-                    guard let h = controls.handle(near: dial.value(at: e.startLocation)) else { return }
-                    dragging = h
-                    editing = h
-                }
-                guard let h = dragging else { return }
-                let v = dial.value(at: e.location)
-                if let shown = h == .heat ? model.heat : model.cool, abs(shown - scale.snap(v)) < 0.01 { return }
-                controls.drag(to: e.location, on: dial, handle: h)
-            }
-            .onEnded { _ in dragging = nil }
-    }
-
-    /// Up and down arrows step the setpoint while the panel is open.
-    private var keyboard: some View {
-        ZStack {
-            Button("") { controls.step(1, handle: active) }.keyboardShortcut(.upArrow, modifiers: [])
-            Button("") { controls.step(-1, handle: active) }.keyboardShortcut(.downArrow, modifiers: [])
-        }
-        .opacity(0)
-        .allowsHitTesting(false)
-        .disabled(!model.isAdjustable)
-        .accessibilityHidden(true)
-    }
-}
-
-/// The face card in the popover: the thermostat name menu above the chosen face.
-struct FaceCard: View {
-    @Environment(ThermostatStore.self) private var store
-    let t: Thermostat
-    var choice = FaceStyleChoice()
-
-    @State private var menu = FaceMenu()
-    /// Styles picked while the panel is open, so the face redraws without waiting on UserDefaults.
-    @State private var picked: [String: FaceStyle] = [:]
-
-    private var model: FaceModel { FaceModel(thermostat: t, style: picked[t.id] ?? choice.style(for: t.id)) }
-
-    var body: some View {
-        VStack(spacing: 10) {
-            header
-            // Only the 2020 face is drawn so far; the others fall back to it until theirs land.
-            Nest2020Face(model: model, menuOpen: menu.isOpen)
-                .onTapGesture { withAnimation(.easeOut(duration: 0.15)) { menu.clickFace() } }
-                .accessibilityAction(named: "Menu") { menu.clickFace() }
-                .overlay {
-                    if menu.isOpen {
-                        FaceMenuOverlay(menu: $menu, model: model, display: Nest2020Face.display, styles: choice) {
-                            picked[t.id] = $0
-                        }
-                    }
-                }
-                .frame(maxWidth: .infinity)
-        }
-        .onChange(of: t.id) { menu.clickOutside() }
-        .padding(.vertical, 6)
-        .opacity(store.isStale ? 0.75 : 1)
-        .saturation(store.isStale ? 0.4 : 1)
-    }
-
-    private var header: some View {
-        HStack(spacing: 3) {
-            if store.thermostats.count > 1 {
-                Menu {
-                    ForEach(store.thermostats) { th in
-                        Button(th.name) { store.selectedID = th.id }
-                    }
-                } label: {
-                    HStack(spacing: 3) {
-                        Text(t.name.uppercased())
-                        Image(systemName: "chevron.down").font(.system(size: 7, weight: .heavy))
-                    }
-                    .contentShape(Rectangle())
-                }
-                .menuStyle(.button)
-                .buttonStyle(.plain)
-                .menuIndicator(.hidden)
-                .fixedSize()
-            } else {
-                Text(t.name.uppercased())
-            }
-        }
-        .font(.system(size: 11, weight: .medium))
-        .tracking(0.6)
-        .foregroundStyle(.secondary)
     }
 }

@@ -9,6 +9,14 @@ enum FaceStyle: String, CaseIterable, Identifiable {
     static let standard: FaceStyle = .nest2020
 
     var id: String { rawValue }
+
+    /// The face the popover draws for this style. Thermostat E falls back to the 2020 face until it has its own.
+    var drawn: FaceStyle {
+        switch self {
+        case .nest2020, .e: return .nest2020
+        case .learning: return .learning
+        }
+    }
 }
 
 /// The face chosen for each thermostat, by thermostat id.
