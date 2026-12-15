@@ -12,5 +12,5 @@
 - [decided] 2026-12-15 Where the "Looks like" choice lives: in the face menu, since the account window is out of scope. (Agent default, from the surfaces decision.)
 - [decided] 2026-12-15 How we know it works: unit tests for face state (mode color, setpoint stepping, menu contents per mode, chosen face per thermostat, default) through the public view-model interface; face drawing and feel are checked by hand, so drawing slices are HITL. (Agent default.)
 - [decided] 2026-12-15 Face menu shows Eco only when the thermostat offers MANUAL_ECO, as Fan and today's mode buttons do. (Answered from the PRD and current behavior.)
-- [question] 2026-12-15 hardware-ui/02: swapping ChannelCard for the face removes the mode and Eco buttons until 03 adds the face menu. Built to the spec. Should main hold the 02 ship until 03 lands, so a release never lacks mode control?
+- [decided] 2026-12-15 02 merges to main but does not ship alone; 01 to 03 ship together so no release loses mode and Eco controls. (Answered from the PRD goal.)
 - [decided] 2026-12-15 hardware-ui/02: demo data gains an Eco sample (Study) and an off sample (Garage) so every face state can be captured in HEARTH_DEMO. (Agent default, from the QA brief.)
