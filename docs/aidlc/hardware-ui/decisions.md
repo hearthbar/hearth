@@ -11,4 +11,4 @@
 - [decided] 2026-12-15 Day/night theme: dropped. The faces have one look, as the hardware does.
 - [decided] 2026-12-15 Where the "Looks like" choice lives: in the face menu, since the account window is out of scope. (Agent default, from the surfaces decision.)
 - [decided] 2026-12-15 How we know it works: unit tests for face state (mode color, setpoint stepping, menu contents per mode, chosen face per thermostat, default) through the public view-model interface; face drawing and feel are checked by hand, so drawing slices are HITL. (Agent default.)
-- [question] 2026-12-15 hardware-ui/01: Should the face menu list Eco when the thermostat's Eco trait doesn't offer MANUAL_ECO? Agent default: no, Eco appears only when available, as the mode buttons do today. Fan already follows the same rule.
+- [decided] 2026-12-15 Face menu shows Eco only when the thermostat offers MANUAL_ECO, as Fan and today's mode buttons do. (Answered from the PRD and current behavior.)
