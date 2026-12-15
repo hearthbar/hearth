@@ -1,3 +1,4 @@
 - 01: FaceStyle (nest2020 default), FaceStyleChoice in UserDefaults per thermostat id, FaceModel in mac/Sources/Hearth/UI/Face/FaceModel.swift. Eco and Fan menu items only when available. swift test: 58 passed.
 - 02: Nest2020Face replaces ChannelCard in PopoverView; user approved the screenshots in qa/02/. swift test: 75 passed. Not shipped: 01 to 03 ship together. For 07: Nest2020Face uses onWheelScroll from ChannelView.swift; move it before deleting that file.
 - 03: FaceMenu overlay with mode, Eco, fan, Looks like; FaceControls.step and drag return early while the menu is open. swift test: 91 passed. User approved qa/03/. Review file written by a fresh reviewer from main; the worktree agent skipped it. Release still held until 05.
+- Release QA by hand: Escape in the real popover closes the face menu, not the popover; a menu left open is closed the next time the popover opens.
