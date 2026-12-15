@@ -1,0 +1,1 @@
+- 01: FaceStyle (nest2020 default), FaceStyleChoice in UserDefaults per thermostat id, FaceModel in mac/Sources/Hearth/UI/Face/FaceModel.swift. Eco and Fan menu items only when available. swift test: 58 passed.
