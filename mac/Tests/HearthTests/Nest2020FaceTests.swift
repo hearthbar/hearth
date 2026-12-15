@@ -135,6 +135,22 @@ struct FaceControlsTests {
         #expect(spy.sent.isEmpty)
     }
 
+    @Test func openMenuHoldsTheSetpoint() {
+        // While the face menu is open, arrow keys, scroll and drag on the ring send nothing.
+        let spy = SinkSpy()
+        let dial = Dial(scale: .fahrenheit, size: CGSize(width: 200, height: 200))
+        let t = thermostat(mode: "HEATCOOL", setpoint: #"{"heatCelsius":20.0,"coolCelsius":23.333}"#)
+        for model in [face(thermostat()), face(t)] {
+            let controls = FaceControls(model: model, sink: spy, menuOpen: true)
+            controls.step(1)
+            controls.step(-1, handle: .cool)
+            var scroll = ScrollSteps()
+            if let d = scroll.add(8) { controls.step(d) }
+            controls.drag(to: CGPoint(x: 100, y: 10), on: dial, handle: .heat)
+        }
+        #expect(spy.sent.isEmpty)
+    }
+
     @Test func theStoreTakesSetpoints() {
         // A type check: touching ThermostatStore.shared reads the Keychain.
         let _: any SetpointSink.Type = ThermostatStore.self

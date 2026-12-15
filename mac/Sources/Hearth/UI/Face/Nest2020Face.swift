@@ -6,6 +6,8 @@ import SwiftUI
 struct Nest2020Face: View {
     @Environment(ThermostatStore.self) private var store
     let model: FaceModel
+    /// The face menu is open on top: input leaves the setpoint alone.
+    var menuOpen = false
 
     /// The setpoint the arrow keys move. In Auto it is the one last touched.
     @State private var editing: FaceModel.Handle?
@@ -20,7 +22,7 @@ struct Nest2020Face: View {
 
     private var t: Thermostat { model.thermostat }
     private var scale: TemperatureScale { t.scale }
-    private var controls: FaceControls { FaceControls(model: model, sink: store) }
+    private var controls: FaceControls { FaceControls(model: model, sink: store, menuOpen: menuOpen) }
     private var dial: Dial { Dial(scale: scale, size: CGSize(width: Self.size, height: Self.size)) }
     private var color: Color { FacePalette.ring(model.ring) }
 
@@ -264,7 +266,7 @@ struct FaceCard: View {
         VStack(spacing: 10) {
             header
             // Only the 2020 face is drawn so far; the others fall back to it until theirs land.
-            Nest2020Face(model: model)
+            Nest2020Face(model: model, menuOpen: menu.isOpen)
                 .onTapGesture { withAnimation(.easeOut(duration: 0.15)) { menu.clickFace() } }
                 .accessibilityAction(named: "Menu") { menu.clickFace() }
                 .overlay {

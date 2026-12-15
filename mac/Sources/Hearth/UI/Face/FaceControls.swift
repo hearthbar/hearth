@@ -48,16 +48,18 @@ struct Dial {
 struct FaceControls {
     let model: FaceModel
     let sink: SetpointSink
+    /// While the face menu is open the setpoint holds, as the device's dial works the menu instead.
+    var menuOpen = false
 
     /// Moves `handle`, or the first one in use, one display step.
     func step(_ direction: Double, handle: FaceModel.Handle? = nil) {
-        guard let h = handle ?? model.handles.first, let next = model.stepped(h, by: direction) else { return }
+        guard !menuOpen, let h = handle ?? model.handles.first, let next = model.stepped(h, by: direction) else { return }
         sink.setTargets(heatC: next.heatC, coolC: next.coolC)
     }
 
     /// Moves `handle` to the temperature under `point` on the dial.
     func drag(to point: CGPoint, on dial: Dial, handle: FaceModel.Handle) {
-        guard let next = model.dragged(handle, to: dial.value(at: point)) else { return }
+        guard !menuOpen, let next = model.dragged(handle, to: dial.value(at: point)) else { return }
         sink.setTargets(heatC: next.heatC, coolC: next.coolC)
     }
 
