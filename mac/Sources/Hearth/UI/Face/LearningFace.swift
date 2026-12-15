@@ -151,7 +151,7 @@ struct LearningFace: View {
         case .heatCool:
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 number(model.heat, size: 46)
-                Text("•").font(.system(size: 18)).foregroundStyle(FacePalette.ink.opacity(0.6))
+                Circle().fill(FacePalette.dim).frame(width: 5, height: 5).alignmentGuide(.firstTextBaseline) { $0[.bottom] + 14 }
                 number(model.cool, size: 46)
             }
         case .eco:

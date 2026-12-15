@@ -19,3 +19,4 @@
 - [decided] 2026-12-15 Fan row under the face: removed in 07. The face menu is the only fan control, as on the device.
 - [decided] 2026-12-15 While the face menu is open, scroll, drag and arrow keys don't change the setpoint, as the device's dial works the menu instead. (Agent default from "mirror the device".)
 - [decided] 2026-12-15 hardware-ui/04: the Learning face fills its display with the heat or cool color while the system runs, and stays black when idle, Eco or off, as the device does. The mode color shows on the setpoint ticks when idle. Thermostat E still draws the 2020 face until 05. (Agent default from "mirror the device".)
+- [decided] 2026-12-15 Learning face Heat · Cool separator is a vertically centered dot, so the pair can't read as a decimal. (User, at QA of 04.)
