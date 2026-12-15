@@ -3,3 +3,4 @@
 - 03: FaceMenu overlay with mode, Eco, fan, Looks like; FaceControls.step and drag return early while the menu is open. swift test: 91 passed. User approved qa/03/. Review file written by a fresh reviewer from main; the worktree agent skipped it. Release still held until 05.
 - Release QA by hand: Escape in the real popover closes the face menu, not the popover; a menu left open is closed the next time the popover opens.
 - 04: LearningFace; inputs shared through a FaceInput modifier. Display fills orange heating, blue cooling, black otherwise. Heat · Cool dot centered at user's QA. swift test: 95 passed.
+- 05: EFace, white body, frost takes heat or cool color while running, menu in frost colors. swift test: 99 passed. Release QA: check E's Fan and Looks like pages for contrast in the running app.
