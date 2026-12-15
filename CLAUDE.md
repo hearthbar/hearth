@@ -1,5 +1,7 @@
 # Commands
 
+- Test: `cd mac && swift test`
+
 # Conventions
 
 # Gotchas

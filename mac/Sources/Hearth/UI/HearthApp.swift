@@ -1,9 +1,14 @@
+import ServiceManagement
 import SwiftUI
 
 @main
 struct HearthApp: App {
     @State private var store = ThermostatStore.shared
     @State private var auth = AuthService.shared
+
+    private var launchAtLogin: LaunchAtLogin {
+        LaunchAtLogin(service: SMAppService.mainApp, defaults: .standard, isDemo: store.isDemo)
+    }
 
     /// First run opens setup on its own. HEARTH_ONBOARDING=1 forces it, for screenshots.
     private var showSetupAtLaunch: Bool {
@@ -18,7 +23,13 @@ struct HearthApp: App {
                 .environment(auth)
         } label: {
             MenuBarLabel(thermostat: store.selected)
-                .task { store.startPolling() }
+                .task {
+                    store.startPolling()
+                    launchAtLogin.enableOnce(signedIn: auth.isSignedIn)
+                }
+                .onChange(of: auth.isSignedIn) { _, signedIn in
+                    launchAtLogin.enableOnce(signedIn: signedIn)
+                }
         }
         .menuBarExtraStyle(.window)
 
