@@ -2,3 +2,4 @@
 - 02: Nest2020Face replaces ChannelCard in PopoverView; user approved the screenshots in qa/02/. swift test: 75 passed. Not shipped: 01 to 03 ship together. For 07: Nest2020Face uses onWheelScroll from ChannelView.swift; move it before deleting that file.
 - 03: FaceMenu overlay with mode, Eco, fan, Looks like; FaceControls.step and drag return early while the menu is open. swift test: 91 passed. User approved qa/03/. Review file written by a fresh reviewer from main; the worktree agent skipped it. Release still held until 05.
 - Release QA by hand: Escape in the real popover closes the face menu, not the popover; a menu left open is closed the next time the popover opens.
+- 04: LearningFace; inputs shared through a FaceInput modifier. Display fills orange heating, blue cooling, black otherwise. Heat · Cool dot centered at user's QA. swift test: 95 passed.
