@@ -1,0 +1,13 @@
+- [decided] 2026-12-15 Which hardware to mirror: match each user's own thermostat model where the API can tell, with one default face as fallback.
+- [fact] 2026-12-15 The SDM API does not expose the thermostat model. Device `type` is only THERMOSTAT; the Info trait has only `customName`. Google's docs say not to infer the device from its type. Sources: developers.google.com/nest/device-access/traits/device/info and reference/rest/v1/enterprises.devices.
+- [decided] 2026-12-15 Choosing the face: ship one default face. A per-thermostat 'Looks like' setting lets the user switch to another model.
+- [decided] 2026-12-15 Fidelity: same layout, ring, rotate-to-set and mode colors as the hardware, drawn as our own face. No Google marks, logos or fonts.
+- [decided] 2026-12-15 Faces in the first release: Learning Thermostat, Nest Thermostat (2020), Thermostat E.
+- [decided] 2026-12-15 Default face before a user picks: Nest Thermostat (2020).
+- [decided] 2026-12-15 Surfaces: the menu bar popover and the menu bar label. Setup and account windows stay as they are.
+- [decided] 2026-12-15 Controls: clicking the face opens a menu on the face for mode, Eco and fan, as the device does. Setpoint by scroll, drag or arrow keys.
+- [decided] 2026-12-15 Menu bar label: a tiny drawing of the chosen face with the ring in the mode color, temperature beside it.
+- [decided] 2026-12-15 Several thermostats: the thermostat name sits as a small menu above the face, as today. Each thermostat keeps its own chosen face.
+- [decided] 2026-12-15 Day/night theme: dropped. The faces have one look, as the hardware does.
+- [decided] 2026-12-15 Where the "Looks like" choice lives: in the face menu, since the account window is out of scope. (Agent default, from the surfaces decision.)
+- [decided] 2026-12-15 How we know it works: unit tests for face state (mode color, setpoint stepping, menu contents per mode, chosen face per thermostat, default) through the public view-model interface; face drawing and feel are checked by hand, so drawing slices are HITL. (Agent default.)
