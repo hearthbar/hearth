@@ -16,3 +16,5 @@
 - [decided] 2026-12-15 hardware-ui/02: demo data gains an Eco sample (Study) and an off sample (Garage) so every face state can be captured in HEARTH_DEMO. (Agent default, from the QA brief.)
 - [decided] 2026-12-15 hardware-ui/03: the face menu opens on the face's display. Fan and Looks like each open a page of their own with a back row, since the round display can't fit every option at once. Fan durations are the same as today's Fan row: 15 and 30 minutes, 1, 2, 4, 8 and 12 hours. Looks like lists "Nest Thermostat", "Learning Thermostat" and "Thermostat E", the names the PRD uses. (Agent default.)
 - [decided] 2026-12-15 In 03, Looks like stores the choice and FaceModel.style changes; the drawing stays the 2020 face until 04 and 05. Release holds until 05 passes so no shipped choice does nothing. (Answered from the backlog order.)
+- [decided] 2026-12-15 Fan row under the face: removed in 07. The face menu is the only fan control, as on the device.
+- [decided] 2026-12-15 While the face menu is open, scroll, drag and arrow keys don't change the setpoint, as the device's dial works the menu instead. (Agent default from "mirror the device".)
