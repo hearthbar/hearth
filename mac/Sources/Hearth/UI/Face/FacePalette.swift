@@ -13,6 +13,16 @@ enum FacePalette {
         }
     }
 
+    /// The menu bar's state word color: the running or Eco color, gray when idle or off.
+    static func status(_ status: FaceModel.Status) -> Color {
+        switch status {
+        case .heating: return Theme.heat
+        case .cooling: return Theme.cool
+        case .eco: return Theme.eco
+        case .idle, .off: return Color(white: 0.55)
+        }
+    }
+
     static let display = Color(red: 0.03, green: 0.03, blue: 0.04)
     static let ink = Color(white: 0.97)
     static let dim = Color(white: 0.6)

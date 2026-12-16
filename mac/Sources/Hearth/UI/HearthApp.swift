@@ -59,23 +59,16 @@ struct MenuBarLabel: View {
     let thermostat: Thermostat?
 
     var body: some View {
-        if let t = thermostat {
-            HStack(spacing: 3) {
-                Image(systemName: symbol(for: t))
-                Text(t.scale.format(t.ambientC))
-                    .monospacedDigit()
-            }
-        } else {
+        switch MenuBarContent(thermostat: thermostat) {
+        case .thermometer:
             Image(systemName: "thermometer.medium")
-        }
-    }
-
-    private func symbol(for t: Thermostat) -> String {
-        if !t.isOnline { return "thermometer.medium.slash" }
-        switch t.hvac {
-        case .heating: return "flame.fill"
-        case .cooling: return "snowflake"
-        case .off: return t.ecoOn ? "leaf.fill" : "thermometer.medium"
+        case let .reading(temperature, status):
+            HStack(spacing: 4) {
+                Text(temperature)
+                    .monospacedDigit()
+                Image(nsImage: StatusWord.image(status))
+                    .renderingMode(.original)
+            }
         }
     }
 }
