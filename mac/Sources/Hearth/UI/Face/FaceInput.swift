@@ -84,3 +84,37 @@ extension View {
         modifier(FaceInput(controls: controls, dial: dial, lit: lit))
     }
 }
+
+// MARK: - Scroll wheel support
+
+private struct ScrollWheelModifier: ViewModifier {
+    let action: (CGFloat) -> Void
+    @State private var monitor: Any?
+    @State private var hovering = false
+
+    /// Follows the fingers, right or up raising, and skips momentum so a flick can't run away.
+    func body(content: Content) -> some View {
+        content
+            .onHover { hovering = $0 }
+            .onAppear {
+                monitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { event in
+                    guard hovering else { return event }
+                    guard event.momentumPhase.isEmpty else { return nil }
+                    let sign: CGFloat = event.isDirectionInvertedFromDevice ? 1 : -1
+                    action((event.scrollingDeltaX - event.scrollingDeltaY) * sign)
+                    return nil
+                }
+            }
+            .onDisappear {
+                if let monitor { NSEvent.removeMonitor(monitor) }
+                monitor = nil
+            }
+    }
+}
+
+extension View {
+    /// Scrolling that follows the fingers: up or right raises, without momentum.
+    func onWheelScroll(_ action: @escaping (CGFloat) -> Void) -> some View {
+        modifier(ScrollWheelModifier(action: action))
+    }
+}
