@@ -5,5 +5,5 @@
  {"id": "04", "title": "Learning Thermostat face", "mode": "HITL", "blocked_by": ["02"], "passes": true},
  {"id": "05", "title": "Thermostat E face", "mode": "HITL", "blocked_by": ["02"], "passes": true},
  {"id": "06", "title": "Menu bar label shows the temperature and a colored state word", "mode": "HITL", "blocked_by": ["01", "02"], "passes": true},
- {"id": "07", "title": "Remove the channel panel, the day/night theme and the Fan row", "mode": "AFK", "blocked_by": ["02", "03"], "passes": false}
+ {"id": "07", "title": "Remove the channel panel, the day/night theme and the Fan row", "mode": "AFK", "blocked_by": ["02", "03"], "passes": true}
 ]
