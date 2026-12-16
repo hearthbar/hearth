@@ -64,7 +64,7 @@ struct FaceModel {
 
     /// What the system is doing, as the menu bar label names it.
     enum Status: Equatable {
-        case heating, cooling, eco, idle, off
+        case heating, cooling, eco, idle, off, offline
 
         var word: String {
             switch self {
@@ -73,12 +73,14 @@ struct FaceModel {
             case .eco: return "Eco"
             case .idle: return "Idle"
             case .off: return "Off"
+            case .offline: return "Offline"
             }
         }
     }
 
-    /// Running wins over Eco, Eco over off, off over idle.
+    /// Offline wins, so a stale state never shows. Then running over Eco, Eco over off, off over idle.
     var status: Status {
+        guard t.isOnline else { return .offline }
         switch t.hvac {
         case .heating: return .heating
         case .cooling: return .cooling

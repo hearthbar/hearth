@@ -34,9 +34,16 @@ struct MenuBarStateTests {
         #expect(status(thermostat(mode: "HEATCOOL")) == .idle)
     }
 
+    @Test func offlineWinsOverEveryLastKnownState() {
+        #expect(status(thermostat(mode: "HEAT", hvac: "HEATING", online: false)) == .offline)
+        #expect(status(thermostat(mode: "COOL", hvac: "COOLING", online: false)) == .offline)
+        #expect(status(thermostat(eco: "MANUAL_ECO", online: false)) == .offline)
+        #expect(status(thermostat(mode: "OFF", online: false)) == .offline)
+    }
+
     @Test func wordsReadAsTheSpecNamesThem() {
-        let words = [FaceModel.Status.heating, .cooling, .eco, .idle, .off].map(\.word)
-        #expect(words == ["Heating", "Cooling", "Eco", "Idle", "Off"])
+        let words = [FaceModel.Status.heating, .cooling, .eco, .idle, .off, .offline].map(\.word)
+        #expect(words == ["Heating", "Cooling", "Eco", "Idle", "Off", "Offline"])
     }
 }
 
@@ -57,9 +64,10 @@ struct MenuBarStateColorTests {
         #expect((95...160).contains(eco.hue) && eco.saturation > 0.4)
     }
 
-    @Test func idleAndOffAreGray() {
+    @Test func idleOffAndOfflineAreGray() {
         #expect(hueAndSaturation(FacePalette.status(.idle)).saturation < 0.05)
         #expect(hueAndSaturation(FacePalette.status(.off)).saturation < 0.05)
+        #expect(hueAndSaturation(FacePalette.status(.offline)).saturation < 0.05)
     }
 }
 
@@ -72,6 +80,10 @@ struct MenuBarContentTests {
     @Test func showsTheRoomTemperatureThenTheStateWord() {
         #expect(MenuBarContent(thermostat: thermostat(hvac: "HEATING")) == .reading(temperature: "68°", status: .heating))
         #expect(MenuBarContent(thermostat: thermostat(mode: "OFF")) == .reading(temperature: "68°", status: .off))
+    }
+
+    @Test func offlineKeepsTheLastRoomTemperature() {
+        #expect(MenuBarContent(thermostat: thermostat(hvac: "HEATING", online: false)) == .reading(temperature: "68°", status: .offline))
     }
 }
 
@@ -94,7 +106,7 @@ private func inkColors(_ image: NSImage) -> [NSColor] {
 @Suite("Menu bar state word image")
 @MainActor
 struct StatusWordImageTests {
-    private static let all: [FaceModel.Status] = [.heating, .cooling, .eco, .idle, .off]
+    private static let all: [FaceModel.Status] = [.heating, .cooling, .eco, .idle, .off, .offline]
 
     @Test func fitsTheMenuBarAndKeepsItsColor() {
         for status in Self.all {
