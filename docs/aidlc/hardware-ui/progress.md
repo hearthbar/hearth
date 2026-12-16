@@ -4,3 +4,4 @@
 - Release QA by hand: Escape in the real popover closes the face menu, not the popover; a menu left open is closed the next time the popover opens.
 - 04: LearningFace; inputs shared through a FaceInput modifier. Display fills orange heating, blue cooling, black otherwise. Heat · Cool dot centered at user's QA. swift test: 95 passed.
 - 05: EFace, white body, frost takes heat or cool color while running, menu in frost colors. swift test: 99 passed. Release QA: check E's Fan and Looks like pages for contrast in the running app.
+- 06: rebuilt on hardware-ui-06b after the spec change. MenuBarLabel shows the temperature plus a colored word image (Heating, Cooling, Eco, Idle, Off, Offline). Branch hardware-ui-06 (mini face) is abandoned and not merged. swift test: 109 passed. Release QA: look at an offline thermostat in the live app.

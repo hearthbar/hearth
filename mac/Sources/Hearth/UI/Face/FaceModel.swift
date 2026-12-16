@@ -62,6 +62,34 @@ struct FaceModel {
         }
     }
 
+    /// What the system is doing, as the menu bar label names it.
+    enum Status: Equatable {
+        case heating, cooling, eco, idle, off, offline
+
+        var word: String {
+            switch self {
+            case .heating: return "Heating"
+            case .cooling: return "Cooling"
+            case .eco: return "Eco"
+            case .idle: return "Idle"
+            case .off: return "Off"
+            case .offline: return "Offline"
+            }
+        }
+    }
+
+    /// Offline wins, so a stale state never shows. Then running over Eco, Eco over off, off over idle.
+    var status: Status {
+        guard t.isOnline else { return .offline }
+        switch t.hvac {
+        case .heating: return .heating
+        case .cooling: return .cooling
+        case .off: break
+        }
+        if t.ecoOn { return .eco }
+        return t.mode == .off ? .off : .idle
+    }
+
     var isAdjustable: Bool { t.isOnline && !t.ecoOn && t.mode != .off }
 
     /// The setpoints the user can move in the current mode.
