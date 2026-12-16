@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Runs every suite. Exits nonzero on a failure.
+set -euo pipefail
+cd "$(dirname "$0")/../mac"
+swift test

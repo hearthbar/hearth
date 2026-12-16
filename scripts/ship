@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Builds Hearth.app and packages it as a signed DMG in mac/build/.
+set -euo pipefail
+exec "$(dirname "$0")/../mac/scripts/release.sh"

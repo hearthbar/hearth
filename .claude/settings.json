@@ -2,5 +2,8 @@
   "permissions": {
     "ask": ["Bash(git push *)"],
     "deny": ["Read(./.env)", "Read(./.env.*)", "Read(./secrets/**)"]
+  },
+  "hooks": {
+    "Stop": [{"hooks": [{"type": "command", "command": "zsh \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/stop.zsh", "timeout": 3600}]}]
   }
 }

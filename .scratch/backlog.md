@@ -1,5 +1,0 @@
-# Backlog
-
-## Intake
-
-## Ranked
