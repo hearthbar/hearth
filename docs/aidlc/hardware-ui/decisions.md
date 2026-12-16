@@ -23,3 +23,4 @@
 - [decided] 2026-12-15 hardware-ui/05: the E face is a matte white body around a frosted white display with dark ink. The frost takes the heat or cool color while the system runs, as the Learning face does. The face menu opens in the frost colors on the E, so it reads as part of the face. qa/05/menu.png is an offscreen render, as in 04. (Agent default from "mirror the device".)
 - [decided] 2026-12-15 Menu bar label, changed at QA of 06: no mini face. Room temperature, then the state as a colored word: Heating, Cooling, Eco, Idle or Off. Running state wins over Eco; Eco over Idle. (User.)
 - [decided] 2026-12-15 Only the word is colored; the temperature stays in the menu bar's text color. Heating orange, Cooling blue, Eco green, Idle and Off gray. (User: "colored text, not temp".)
+- [decided] 2026-12-15 Offline thermostat in the menu bar: last room temperature and the word Offline in gray, never a stale Heating or Cooling. (User, at QA of 06.)
