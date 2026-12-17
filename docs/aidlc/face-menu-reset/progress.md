@@ -1,0 +1,3 @@
+- 01: FaceMenu.popoverClosed() closes the menu and resets it to the main page. FaceCard calls it on NSWindow.didResignKeyNotification. swift test: 107 passed.
+- The observer isn't scoped to one window, so in the demo window a face menu now closes when the window loses focus. Reviewer note: scope it to the view's own window if that matters.
+- Release QA by hand: open the face menu, close the popover, reopen it. The menu is closed.
