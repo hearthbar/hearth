@@ -29,6 +29,10 @@ struct FaceCard: View {
                 .frame(maxWidth: .infinity)
         }
         .onChange(of: t.id) { menu.clickOutside() }
+        // The popover window resigns key each time it closes.
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification)) { _ in
+            menu.popoverClosed()
+        }
         .padding(.vertical, 6)
         .opacity(store.isStale ? 0.75 : 1)
         .saturation(store.isStale ? 0.4 : 1)

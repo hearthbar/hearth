@@ -147,6 +147,17 @@ struct FaceMenuOverlayTests {
         #expect(!menu.isOpen)
     }
 
+    @Test func closingThePopoverClosesTheMenuOnItsMainPage() {
+        var menu = FaceMenu()
+        menu.clickFace()
+        menu.show(.fan)
+        menu.popoverClosed()
+        #expect(!menu.isOpen)
+        #expect(menu.items(for: model()).isEmpty)
+        menu.clickFace()
+        #expect(menu.page == .main)
+    }
+
     @Test func theStoreTakesMenuChoices() {
         // A type check: touching ThermostatStore.shared reads the Keychain.
         let _: any FaceMenuSink.Type = ThermostatStore.self

@@ -41,6 +41,8 @@ struct FaceMenu {
     mutating func show(_ page: Page) { self.page = page }
     mutating func escape() { close() }
     mutating func clickOutside() { close() }
+    /// The popover window keeps its state across opens, so its next open starts with the menu closed.
+    mutating func popoverClosed() { close() }
 
     private mutating func close() { isOpen = false; page = .main }
 
