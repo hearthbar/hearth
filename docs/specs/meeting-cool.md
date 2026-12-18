@@ -10,6 +10,7 @@ Decisions:
 - Hearth saves the state from before the meeting. If it quits or the Mac sleeps mid-meeting, it reverts on the next launch or wake once no meeting is detected, with the same rule for hand changes.
 
 Approved: 2026-12-18
+Ship: yes
 
 ## Steps
 - [x] 01 A microphone watcher reports meeting started after 2 minutes of continuous mic use by any app, and meeting ended when the mic is free. It runs in the sandboxed app with no microphone prompt; if CoreAudio can't do that, report a question. Done when: unit tests with a fake mic source and clock show start at 2:00 and not at 1:59, a break resets the wait, and end fires when the mic is free.
