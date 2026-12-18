@@ -9,6 +9,8 @@ Decisions:
 - A "Cool during meetings" switch in the face menu turns it on for that thermostat. Only one thermostat has it on at a time. Turning it on for one turns it off for the other.
 - Hearth saves the state from before the meeting. If it quits or the Mac sleeps mid-meeting, it reverts on the next launch or wake once no meeting is detected, with the same rule for hand changes.
 
+Approved: 2026-12-18
+
 ## Steps
 - [ ] 01 A microphone watcher reports meeting started after 2 minutes of continuous mic use by any app, and meeting ended when the mic is free. It runs in the sandboxed app with no microphone prompt; if CoreAudio can't do that, report a question. Done when: unit tests with a fake mic source and clock show start at 2:00 and not at 1:59, a break resets the wait, and end fires when the mic is free.
 - [ ] 02 A meeting-cool planner works out the changes to send at meeting start and end for each mode, as Decisions says, and saves the state from before the meeting in UserDefaults. Done when: unit tests through the planner cover Cool, Heat · Cool with and without the gap, Heat, Off, Eco on, offline, revert, no revert after a hand change, and the saved state surviving a new planner instance.
