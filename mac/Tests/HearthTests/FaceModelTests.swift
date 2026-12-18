@@ -98,8 +98,20 @@ struct FaceMenuTests {
             .mode(.off, selected: false),
             .eco(on: false),
             .fan(running: false),
+            .meetingCool(on: false),
             .looksLike(.learning),
         ])
+    }
+
+    @Test func meetingCoolShowsWhetherItIsOn() {
+        let on = FaceModel(thermostat: thermostat(), style: .nest2020, meetingCool: true)
+        #expect(on.menu.contains(.meetingCool(on: true)))
+        #expect(face(thermostat()).menu.contains(.meetingCool(on: false)))
+    }
+
+    @Test func noMeetingCoolItemWithoutCool() {
+        let f = face(thermostat(mode: "HEAT", modes: #"["HEAT","OFF"]"#))
+        #expect(!f.menu.contains { if case .meetingCool = $0 { return true } else { return false } })
     }
 
     @Test func modesComeFromAvailableModes() {
@@ -139,5 +151,40 @@ struct FaceStyleChoiceTests {
         #expect(again.style(for: "enterprises/p/devices/d1") == .learning)
         #expect(again.style(for: "enterprises/p/devices/d2") == .e)
         #expect(again.style(for: "enterprises/p/devices/d3") == .nest2020)
+    }
+}
+
+@Suite("Meeting cool choice")
+struct MeetingCoolChoiceTests {
+    let defaults = UserDefaults(suiteName: "MeetingCoolChoiceTests-\(UUID().uuidString)")!
+
+    @Test func offByDefault() {
+        let choice = MeetingCoolChoice(defaults: defaults)
+        #expect(!choice.isOn(for: "enterprises/p/devices/d1"))
+        #expect(choice.thermostatID == nil)
+    }
+
+    @Test func turningItOnForOneTurnsItOffForTheOther() {
+        let choice = MeetingCoolChoice(defaults: defaults)
+        choice.set(true, for: "enterprises/p/devices/d1")
+        choice.set(true, for: "enterprises/p/devices/d2")
+        #expect(!choice.isOn(for: "enterprises/p/devices/d1"))
+        #expect(choice.isOn(for: "enterprises/p/devices/d2"))
+    }
+
+    @Test func turningItOffLeavesItOffEverywhere() {
+        let choice = MeetingCoolChoice(defaults: defaults)
+        choice.set(true, for: "enterprises/p/devices/d1")
+        choice.set(false, for: "enterprises/p/devices/d2")
+        #expect(choice.isOn(for: "enterprises/p/devices/d1"))
+        choice.set(false, for: "enterprises/p/devices/d1")
+        #expect(choice.thermostatID == nil)
+    }
+
+    @Test func choiceSurvivesANewInstance() {
+        MeetingCoolChoice(defaults: defaults).set(true, for: "enterprises/p/devices/d2")
+        let again = MeetingCoolChoice(defaults: defaults)
+        #expect(again.isOn(for: "enterprises/p/devices/d2"))
+        #expect(!again.isOn(for: "enterprises/p/devices/d1"))
     }
 }

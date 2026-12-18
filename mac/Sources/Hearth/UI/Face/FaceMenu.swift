@@ -29,6 +29,7 @@ struct FaceMenu {
         case mode(ThermostatMode)
         case eco(Bool)
         case fan(minutes: Int?)
+        case meetingCool(Bool)
         case looksLike(FaceStyle)
     }
 
@@ -51,13 +52,15 @@ struct FaceMenu {
         isOpen ? model.menu : []
     }
 
-    /// Sends a choice to the store, or stores the face for the model's thermostat, then closes.
+    /// Sends a choice to the store, or stores the face or meeting cool for the model's thermostat, then closes.
     @MainActor
-    mutating func choose(_ choice: Choice, for model: FaceModel, sink: FaceMenuSink, styles: FaceStyleChoice) {
+    mutating func choose(_ choice: Choice, for model: FaceModel, sink: FaceMenuSink, styles: FaceStyleChoice,
+                         meetingCool: MeetingCoolChoice = MeetingCoolChoice()) {
         switch choice {
         case .mode(let m): sink.setMode(m)
         case .eco(let on): sink.setEco(on)
         case .fan(let minutes): sink.setFan(minutes: minutes)
+        case .meetingCool(let on): meetingCool.set(on, for: model.thermostat.id)
         case .looksLike(let style): styles.set(style, for: model.thermostat.id)
         }
         close()

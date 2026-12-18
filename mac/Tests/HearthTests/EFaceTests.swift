@@ -61,7 +61,7 @@ struct EFaceTests {
         let e = FaceModel(thermostat: t, style: .e).menu
         #expect(e == [.mode(.heat, selected: true), .mode(.cool, selected: false),
                       .mode(.heatCool, selected: false), .mode(.off, selected: false),
-                      .eco(on: false), .fan(running: false), .looksLike(.e)])
+                      .eco(on: false), .fan(running: false), .meetingCool(on: false), .looksLike(.e)])
         var menu = FaceMenu()
         menu.clickFace()
         #expect(menu.items(for: FaceModel(thermostat: t, style: .e)) == e)

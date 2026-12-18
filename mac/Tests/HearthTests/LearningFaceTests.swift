@@ -63,7 +63,7 @@ struct LearningFaceTests {
         let learning = FaceModel(thermostat: t, style: .learning).menu
         #expect(learning == [.mode(.heat, selected: true), .mode(.cool, selected: false),
                              .mode(.heatCool, selected: false), .mode(.off, selected: false),
-                             .eco(on: false), .fan(running: false), .looksLike(.learning)])
+                             .eco(on: false), .fan(running: false), .meetingCool(on: false), .looksLike(.learning)])
         var menu = FaceMenu()
         menu.clickFace()
         #expect(menu.items(for: FaceModel(thermostat: t, style: .learning)) == learning)

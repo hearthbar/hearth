@@ -2,9 +2,10 @@ import Foundation
 import Testing
 @testable import Hearth
 
-private func thermostat(mode: String = "HEAT", eco: String = "OFF", fan: Bool = true) -> Thermostat {
+private func thermostat(mode: String = "HEAT", eco: String = "OFF", fan: Bool = true,
+                        id: String = "enterprises/p/devices/d1") -> Thermostat {
     let json = """
-    {"name":"enterprises/p/devices/d1","type":"sdm.devices.types.THERMOSTAT","traits":{
+    {"name":"\(id)","type":"sdm.devices.types.THERMOSTAT","traits":{
      "sdm.devices.traits.Connectivity":{"status":"ONLINE"},
      \(fan ? #""sdm.devices.traits.Fan":{"timerMode":"OFF"},"# : "")
      "sdm.devices.traits.ThermostatMode":{"availableModes":["HEAT","COOL","HEATCOOL","OFF"],"mode":"\(mode)"},
@@ -30,7 +31,8 @@ struct FaceMenuOverlayTests {
     let defaults = UserDefaults(suiteName: "FaceMenuTests-\(UUID().uuidString)")!
 
     private func model(_ t: Thermostat = thermostat()) -> FaceModel {
-        FaceModel(thermostat: t, style: FaceStyleChoice(defaults: defaults).style(for: t.id))
+        FaceModel(thermostat: t, style: FaceStyleChoice(defaults: defaults).style(for: t.id),
+                  meetingCool: MeetingCoolChoice(defaults: defaults).isOn(for: t.id))
     }
 
     // MARK: Opening
@@ -52,7 +54,7 @@ struct FaceMenuOverlayTests {
         #expect(menu.items(for: model()) == [
             .mode(.heat, selected: true), .mode(.cool, selected: false),
             .mode(.heatCool, selected: false), .mode(.off, selected: false),
-            .eco(on: false), .fan(running: false), .looksLike(.nest2020),
+            .eco(on: false), .fan(running: false), .meetingCool(on: false), .looksLike(.nest2020),
         ])
     }
 
@@ -127,6 +129,31 @@ struct FaceMenuOverlayTests {
 
     @Test func looksLikeListsEveryFaceWithItsName() {
         #expect(FaceStyle.allCases.map(\.title) == ["Nest Thermostat", "Learning Thermostat", "Thermostat E"])
+    }
+
+    // MARK: Cool during meetings
+
+    @Test func coolDuringMeetingsIsOnForAtMostOneThermostat() {
+        let spy = MenuSpy()
+        let styles = FaceStyleChoice(defaults: defaults)
+        let meetingCool = MeetingCoolChoice(defaults: defaults)
+        let one = thermostat(), two = thermostat(id: "enterprises/p/devices/d2")
+        var menu = FaceMenu()
+        menu.clickFace()
+        menu.choose(.meetingCool(true), for: model(one), sink: spy, styles: styles, meetingCool: meetingCool)
+        #expect(model(one).menu.contains(.meetingCool(on: true)))
+        #expect(model(two).menu.contains(.meetingCool(on: false)))
+        #expect(!menu.isOpen)
+
+        menu.clickFace()
+        menu.choose(.meetingCool(true), for: model(two), sink: spy, styles: styles, meetingCool: meetingCool)
+        #expect(model(one).menu.contains(.meetingCool(on: false)))
+        #expect(model(two).menu.contains(.meetingCool(on: true)))
+
+        menu.clickFace()
+        menu.choose(.meetingCool(false), for: model(two), sink: spy, styles: styles, meetingCool: meetingCool)
+        #expect(model(two).menu.contains(.meetingCool(on: false)))
+        #expect(spy.calls.isEmpty)
     }
 
     // MARK: Closing

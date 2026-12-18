@@ -9,6 +9,7 @@ struct FaceMenuOverlay: View {
     /// The diameter of the face's round display.
     let display: CGFloat
     var styles = FaceStyleChoice()
+    var meetingCool = MeetingCoolChoice()
     /// The display's own colors, so the menu reads as part of the face it opens on.
     var look = FaceMenuLook.dark
     /// Called after a Looks like choice so the card redraws with the new face.
@@ -70,6 +71,9 @@ struct FaceMenuOverlay: View {
             MenuRow(look: look, symbol: "fan.fill", tint: look.dim, title: "Fan", detail: running ? "On" : nil, more: true) {
                 menu.show(.fan)
             }
+        case .meetingCool(let on):
+            MenuRow(look: look, symbol: "person.wave.2.fill", tint: FacePalette.ring(.cool), title: "Cool during meetings",
+                    selected: on) { choose(.meetingCool(!on)) }
         case .looksLike:
             MenuRow(look: look, symbol: "circle.circle", tint: look.dim, title: "Looks like", more: true) {
                 menu.show(.looksLike)
@@ -126,7 +130,7 @@ struct FaceMenuOverlay: View {
 
     private func choose(_ choice: FaceMenu.Choice) {
         withAnimation(.easeOut(duration: 0.15)) {
-            menu.choose(choice, for: model, sink: store, styles: styles)
+            menu.choose(choice, for: model, sink: store, styles: styles, meetingCool: meetingCool)
         }
         if case .looksLike(let s) = choice { onStyle(s) }
     }

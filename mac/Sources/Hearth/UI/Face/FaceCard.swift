@@ -5,12 +5,15 @@ struct FaceCard: View {
     @Environment(ThermostatStore.self) private var store
     let t: Thermostat
     var choice = FaceStyleChoice()
+    var meetingCool = MeetingCoolChoice()
 
     @State private var menu = FaceMenu()
     /// Styles picked while the panel is open, so the face redraws without waiting on UserDefaults.
     @State private var picked: [String: FaceStyle] = [:]
 
-    private var model: FaceModel { FaceModel(thermostat: t, style: picked[t.id] ?? choice.style(for: t.id)) }
+    private var model: FaceModel {
+        FaceModel(thermostat: t, style: picked[t.id] ?? choice.style(for: t.id), meetingCool: meetingCool.isOn(for: t.id))
+    }
 
     var body: some View {
         VStack(spacing: 10) {
@@ -21,6 +24,7 @@ struct FaceCard: View {
                 .overlay {
                     if menu.isOpen {
                         FaceMenuOverlay(menu: $menu, model: model, display: Self.display(for: model.style), styles: choice,
+                                        meetingCool: meetingCool,
                                         look: model.style.drawn == .e ? EFace.menu : .dark) {
                             picked[t.id] = $0
                         }

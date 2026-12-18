@@ -33,6 +33,30 @@ struct FaceStyleChoice {
     }
 }
 
+/// The thermostat that cools during meetings. One key, so it is on for at most one thermostat.
+struct MeetingCoolChoice {
+    let defaults: UserDefaults
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+    }
+
+    private static let key = "meetingCool.thermostat"
+
+    var thermostatID: String? { defaults.string(forKey: Self.key) }
+
+    func isOn(for id: String) -> Bool { thermostatID == id }
+
+    /// Turning it on for one thermostat turns it off for any other.
+    func set(_ on: Bool, for id: String) {
+        if on {
+            defaults.set(id, forKey: Self.key)
+        } else if isOn(for: id) {
+            defaults.removeObject(forKey: Self.key)
+        }
+    }
+}
+
 /// What a face shows and allows for one thermostat. Views draw it; it holds no SwiftUI.
 struct FaceModel {
     enum Ring: Hashable { case heat, cool, heatCool, eco, off, offline }
@@ -42,11 +66,14 @@ struct FaceModel {
         case mode(ThermostatMode, selected: Bool)
         case eco(on: Bool)
         case fan(running: Bool)
+        case meetingCool(on: Bool)
         case looksLike(FaceStyle)
     }
 
     let thermostat: Thermostat
     let style: FaceStyle
+    /// Whether this thermostat cools during meetings.
+    var meetingCool = false
 
     private var t: Thermostat { thermostat }
     private var scale: TemperatureScale { t.scale }
@@ -173,6 +200,7 @@ struct FaceModel {
         var items = t.availableModes.map { MenuItem.mode($0, selected: !t.ecoOn && t.mode == $0) }
         if t.ecoAvailable { items.append(.eco(on: t.ecoOn)) }
         if t.hasFan { items.append(.fan(running: t.fanRunning)) }
+        if t.availableModes.contains(.cool) { items.append(.meetingCool(on: meetingCool)) }
         items.append(.looksLike(style))
         return items
     }
