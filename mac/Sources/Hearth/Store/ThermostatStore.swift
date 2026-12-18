@@ -178,16 +178,45 @@ final class ThermostatStore {
         }
     }
 
+    /// Sends meeting cool's changes to one thermostat, in order, whichever is selected.
+    func apply(_ changes: [MeetingCoolChange], to id: String) {
+        update(id: id) { t in
+            for change in changes {
+                switch change {
+                case .setMode(let m): t.mode = m
+                case .setHeat(let h): t.heatC = h
+                case .setCool(let c): t.coolC = c
+                case .setRange(let h, let c): t.heatC = h; t.coolC = c
+                }
+            }
+        }
+        send(id: id) { id, c in
+            for change in changes {
+                switch change {
+                case .setMode(let m):
+                    try await c.execute(id, "ThermostatMode.SetMode", ["mode": m.rawValue])
+                case .setHeat(let h):
+                    try await c.execute(id, "ThermostatTemperatureSetpoint.SetHeat", ["heatCelsius": h])
+                case .setCool(let cl):
+                    try await c.execute(id, "ThermostatTemperatureSetpoint.SetCool", ["coolCelsius": cl])
+                case .setRange(let h, let cl):
+                    try await c.execute(id, "ThermostatTemperatureSetpoint.SetRange",
+                                        ["heatCelsius": h, "coolCelsius": cl])
+                }
+            }
+        }
+    }
+
     // MARK: Plumbing
 
-    private func update(_ change: (inout Thermostat) -> Void) {
-        guard let id = selected?.id, let i = thermostats.firstIndex(where: { $0.id == id }) else { return }
+    private func update(id: String? = nil, _ change: (inout Thermostat) -> Void) {
+        guard let id = id ?? selected?.id, let i = thermostats.firstIndex(where: { $0.id == id }) else { return }
         change(&thermostats[i])
         holdUntil = Date().addingTimeInterval(8)
     }
 
-    private func send(_ work: @escaping (String, SDMClient) async throws -> Void) {
-        guard let id = selected?.id, !isDemo else { return }
+    private func send(id: String? = nil, _ work: @escaping (String, SDMClient) async throws -> Void) {
+        guard let id = id ?? selected?.id, !isDemo else { return }
         let client = self.client
         Task {
             do {

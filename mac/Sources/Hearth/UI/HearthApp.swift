@@ -5,6 +5,7 @@ import SwiftUI
 struct HearthApp: App {
     @State private var store = ThermostatStore.shared
     @State private var auth = AuthService.shared
+    @State private var meetingCool = MeetingCoolRunner(sink: ThermostatStore.shared, mic: CoreAudioMic())
 
     private var launchAtLogin: LaunchAtLogin {
         LaunchAtLogin(service: SMAppService.mainApp, defaults: .standard, isDemo: store.isDemo)
@@ -27,6 +28,7 @@ struct HearthApp: App {
                     store.startPolling()
                     launchAtLogin.enableOnce(signedIn: auth.isSignedIn)
                 }
+                .task { await meetingCool.run() }
                 .onChange(of: auth.isSignedIn) { _, signedIn in
                     launchAtLogin.enableOnce(signedIn: signedIn)
                 }
