@@ -13,7 +13,7 @@ private func thermostat(mode: String = "HEAT", hvac: String = "OFF", eco: String
      "sdm.devices.traits.ThermostatEco":{"availableModes":["OFF","MANUAL_ECO"],"mode":"\(eco)","heatCelsius":15.5,"coolCelsius":26.6},
      "sdm.devices.traits.ThermostatHvac":{"status":"\(hvac)"},
      "sdm.devices.traits.Settings":{"temperatureScale":"FAHRENHEIT"},
-     "sdm.devices.traits.ThermostatTemperatureSetpoint":{"heatCelsius":20.0,"coolCelsius":24.0},
+     "sdm.devices.traits.ThermostatTemperatureSetpoint":{"heatCelsius":21.0,"coolCelsius":24.0},
      "sdm.devices.traits.Temperature":{"ambientTemperatureCelsius":20.0}}}
     """
     return Thermostat(device: try! JSONDecoder().decode(SDMDevice.self, from: Data(json.utf8)))
@@ -77,13 +77,31 @@ struct MenuBarContentTests {
         #expect(MenuBarContent(thermostat: nil) == .thermometer)
     }
 
-    @Test func showsTheRoomTemperatureThenTheStateWord() {
-        #expect(MenuBarContent(thermostat: thermostat(hvac: "HEATING")) == .reading(temperature: "68°", status: .heating))
+    @Test func heatShowsTheHeatSetPointThenTheStateWord() {
+        #expect(MenuBarContent(thermostat: thermostat(hvac: "HEATING")) == .reading(temperature: "70°", status: .heating))
+        #expect(MenuBarContent(thermostat: thermostat()) == .reading(temperature: "70°", status: .idle))
+    }
+
+    @Test func coolShowsTheCoolSetPoint() {
+        #expect(MenuBarContent(thermostat: thermostat(mode: "COOL", hvac: "COOLING")) == .reading(temperature: "75°", status: .cooling))
+    }
+
+    @Test func heatCoolShowsTheRange() {
+        #expect(MenuBarContent(thermostat: thermostat(mode: "HEATCOOL")) == .reading(temperature: "70\u{2013}75°", status: .idle))
+    }
+
+    @Test func ecoShowsEcoSetPoints() {
+        #expect(MenuBarContent(thermostat: thermostat(mode: "HEAT", eco: "MANUAL_ECO")) == .reading(temperature: "60\u{2013}80°", status: .eco))
+        #expect(MenuBarContent(thermostat: thermostat(mode: "OFF", eco: "MANUAL_ECO")) == .reading(temperature: "60\u{2013}80°", status: .eco))
+    }
+
+    @Test func offShowsTheRoomTemperature() {
         #expect(MenuBarContent(thermostat: thermostat(mode: "OFF")) == .reading(temperature: "68°", status: .off))
     }
 
     @Test func offlineKeepsTheLastRoomTemperature() {
         #expect(MenuBarContent(thermostat: thermostat(hvac: "HEATING", online: false)) == .reading(temperature: "68°", status: .offline))
+        #expect(MenuBarContent(thermostat: thermostat(eco: "MANUAL_ECO", online: false)) == .reading(temperature: "68°", status: .offline))
     }
 }
 
