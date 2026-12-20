@@ -77,22 +77,22 @@ struct MenuBarContentTests {
         #expect(MenuBarContent(thermostat: nil) == .thermometer)
     }
 
-    @Test func heatShowsTheHeatSetPointThenTheStateWord() {
-        #expect(MenuBarContent(thermostat: thermostat(hvac: "HEATING")) == .reading(temperature: "70°", status: .heating))
-        #expect(MenuBarContent(thermostat: thermostat()) == .reading(temperature: "70°", status: .idle))
+    @Test func heatShowsTheRoomThenTheHeatSetPointThenTheStateWord() {
+        #expect(MenuBarContent(thermostat: thermostat(hvac: "HEATING")) == .reading(temperature: "68° \u{2192} 70°", status: .heating))
+        #expect(MenuBarContent(thermostat: thermostat()) == .reading(temperature: "68° \u{2192} 70°", status: .idle))
     }
 
     @Test func coolShowsTheCoolSetPoint() {
-        #expect(MenuBarContent(thermostat: thermostat(mode: "COOL", hvac: "COOLING")) == .reading(temperature: "75°", status: .cooling))
+        #expect(MenuBarContent(thermostat: thermostat(mode: "COOL", hvac: "COOLING")) == .reading(temperature: "68° \u{2192} 75°", status: .cooling))
     }
 
     @Test func heatCoolShowsTheRange() {
-        #expect(MenuBarContent(thermostat: thermostat(mode: "HEATCOOL")) == .reading(temperature: "70\u{2013}75°", status: .idle))
+        #expect(MenuBarContent(thermostat: thermostat(mode: "HEATCOOL")) == .reading(temperature: "68° \u{2192} 70\u{2013}75°", status: .idle))
     }
 
     @Test func ecoShowsEcoSetPoints() {
-        #expect(MenuBarContent(thermostat: thermostat(mode: "HEAT", eco: "MANUAL_ECO")) == .reading(temperature: "60\u{2013}80°", status: .eco))
-        #expect(MenuBarContent(thermostat: thermostat(mode: "OFF", eco: "MANUAL_ECO")) == .reading(temperature: "60\u{2013}80°", status: .eco))
+        #expect(MenuBarContent(thermostat: thermostat(mode: "HEAT", eco: "MANUAL_ECO")) == .reading(temperature: "68° \u{2192} 60\u{2013}80°", status: .eco))
+        #expect(MenuBarContent(thermostat: thermostat(mode: "OFF", eco: "MANUAL_ECO")) == .reading(temperature: "68° \u{2192} 60\u{2013}80°", status: .eco))
     }
 
     @Test func offShowsTheRoomTemperature() {

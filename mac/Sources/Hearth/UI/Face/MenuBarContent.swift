@@ -4,14 +4,15 @@ import Foundation
 enum MenuBarContent: Equatable {
     /// No thermostat yet: the plain thermometer.
     case thermometer
-    /// The set point the face shows (or the room temperature when there is none), then the state word.
+    /// The room temperature, an arrow and the set point the face shows (room alone when there is none), then the state word.
     case reading(temperature: String, status: FaceModel.Status)
 
     init(thermostat: Thermostat?) {
         guard let t = thermostat else { self = .thermometer; return }
         // The set points and state don't depend on the face, so any style will do.
         let model = FaceModel(thermostat: t, style: .standard)
-        self = .reading(temperature: Self.setPoint(model) ?? t.scale.format(t.ambientC), status: model.status)
+        let room = t.scale.format(t.ambientC)
+        self = .reading(temperature: Self.setPoint(model).map { "\(room) \u{2192} \($0)" } ?? room, status: model.status)
     }
 
     /// One set point, or the range when both show. Nil when the face shows none (off, offline).
